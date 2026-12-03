@@ -1,0 +1,1909 @@
+<!doctype html>
+<html lang="cs">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>MARTIN OS – Christmas Recovery Edition</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: linear-gradient(135deg, #210c30, #57234f, #a33e37);
+                color: #eee;
+                font-family: Ubuntu, "Segoe UI", sans-serif;
+            }
+
+            .topbar {
+                background: #171717;
+                display: flex;
+                justify-content: space-between;
+                padding: 9px 20px;
+                font-size: 13px;
+            }
+
+            .desktop {
+                padding: 35px 16px 140px;
+            }
+
+            .window {
+                max-width: 900px;
+                margin: auto;
+                background: #27212b;
+                border-radius: 12px;
+                overflow: hidden;
+                border: 1px solid #625064;
+                box-shadow: 0 20px 70px #0007;
+            }
+
+            .titlebar {
+                background: #373237;
+                padding: 12px 16px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .dots {
+                display: flex;
+                gap: 7px;
+            }
+
+            .dot {
+                width: 13px;
+                height: 13px;
+                border-radius: 50%;
+                background: #777;
+            }
+
+            .dot.orange {
+                background: #e95420;
+            }
+
+            .terminal {
+                padding: 24px;
+                font-family: Consolas, monospace;
+            }
+
+            .green {
+                color: #8ae234;
+            }
+            .orange {
+                color: #ff985d;
+            }
+            .gold {
+                color: #ffd700;
+            }
+            .muted {
+                color: #b9a8bd;
+                font-size: 13px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+            h2 {
+                font-size: 20px;
+                color: #ff985d;
+            }
+            p {
+                line-height: 1.65;
+            }
+
+            .panel {
+                background: #1d1722;
+                border: 1px solid #514258;
+                border-radius: 7px;
+                padding: 16px;
+                margin: 15px 0;
+            }
+
+            button,
+            input,
+            select {
+                font: inherit;
+                font-size: 14px;
+                border-radius: 5px;
+                border: 1px solid #756279;
+                padding: 10px;
+                margin: 5px 2px;
+                max-width: 100%;
+            }
+
+            button {
+                background: #473b4b;
+                color: white;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background: #69516c;
+            }
+
+            button.primary {
+                background: #c7461b;
+                border-color: #e95420;
+            }
+
+            button:focus-visible {
+                outline: 3px solid #ffd700;
+            }
+
+            input,
+            select {
+                background: #17121c;
+                color: #fff;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            label {
+                display: block;
+                margin: 10px 0;
+            }
+
+            .file {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 8px 0;
+                border-bottom: 1px solid #493a50;
+            }
+
+            .slots {
+                display: grid;
+                grid-template-columns: repeat(10, 1fr);
+                gap: 5px;
+                margin: 15px 0;
+            }
+
+            .slot {
+                text-align: center;
+                background: #17121c;
+                border: 1px solid #63516a;
+                border-radius: 5px;
+                color: #8ae234;
+                padding: 10px 0;
+                font-size: 20px;
+            }
+
+            .track {
+                height: 6px;
+                background: #514258;
+                border-radius: 4px;
+                overflow: hidden;
+            }
+
+            #bar {
+                background: #e95420;
+                height: 100%;
+                transition: width 0.3s;
+            }
+
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                line-height: 1.6;
+            }
+
+            #feedback {
+                min-height: 24px;
+                margin-top: 15px;
+                line-height: 1.5;
+            }
+
+            .success {
+                text-align: center;
+                padding: 25px 0;
+            }
+
+            /* ==================================
+   VANOCNI ROBOTEK
+   ================================== */
+
+            #martinRobot {
+                position: fixed;
+                bottom: 15px;
+                left: 15px;
+                width: 78px;
+                height: 95px;
+                z-index: 9999;
+                background: transparent;
+                border: none;
+                padding: 0;
+                margin: 0;
+                cursor: pointer;
+                filter: drop-shadow(0 3px 4px #0005);
+            }
+
+            #martinRobot:hover {
+                background: transparent;
+                filter: drop-shadow(0 0 8px #91d936);
+            }
+
+            #martinRobot.walking {
+                animation: martinTravel 8s linear infinite alternate;
+            }
+
+            #martinRobot.walking .leg1 {
+                transform-origin: 27px 67px;
+                animation: martinStep 0.3s ease-in-out infinite alternate;
+            }
+
+            #martinRobot.walking .leg2 {
+                transform-origin: 51px 67px;
+                animation: martinStep 0.3s ease-in-out infinite
+                    alternate-reverse;
+            }
+
+            #martinRobot.walking svg {
+                animation: martinBob 0.3s ease-in-out infinite alternate;
+            }
+
+            #martinRobot .bulb {
+                animation: martinBlink 1.3s ease-in-out infinite alternate;
+            }
+
+            #martinRobot .bulb:nth-child(2n) {
+                animation-delay: 0.65s;
+            }
+
+            #martinRobot .bulb:nth-child(3n) {
+                animation-delay: 0.3s;
+            }
+
+            @keyframes martinTravel {
+                from {
+                    left: 15px;
+                }
+                to {
+                    left: calc(100vw - 93px);
+                }
+            }
+
+            @keyframes martinStep {
+                from {
+                    transform: rotate(-20deg);
+                }
+                to {
+                    transform: rotate(20deg);
+                }
+            }
+
+            @keyframes martinBob {
+                from {
+                    transform: translateY(0);
+                }
+                to {
+                    transform: translateY(-3px);
+                }
+            }
+
+            @keyframes martinBlink {
+                from {
+                    opacity: 0.4;
+                    filter: none;
+                }
+                to {
+                    opacity: 1;
+                    filter: drop-shadow(0 0 5px currentColor);
+                }
+            }
+
+            /* KOMIKSOVA BUBLINA */
+
+            #martinBubble {
+                position: fixed;
+                bottom: 125px;
+                left: 15px;
+                width: 210px;
+                max-width: calc(100vw - 20px);
+                padding: 12px;
+                background: #fffef5;
+                color: #242424;
+                border: 2px solid #252525;
+                border-radius: 16px;
+                font:
+                    bold 14px/1.45 Arial,
+                    sans-serif;
+                text-align: center;
+                box-shadow: 4px 4px 0 #0005;
+                z-index: 10000;
+                pointer-events: none;
+            }
+
+            #martinBubble::after {
+                content: "";
+                position: absolute;
+                bottom: -9px;
+                left: var(--tail, 25px);
+                width: 14px;
+                height: 14px;
+                background: #fffef5;
+                border-right: 2px solid #252525;
+                border-bottom: 2px solid #252525;
+                transform: rotate(45deg);
+            }
+
+            /* VANOCNI KONFETY */
+
+            #christmasConfetti {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 99999;
+            }
+
+            @media (max-width: 600px) {
+                .terminal {
+                    padding: 14px;
+                }
+                .desktop {
+                    padding: 15px 6px 140px;
+                }
+                .slot {
+                    font-size: 16px;
+                }
+                .topbar {
+                    padding: 8px;
+                    font-size: 11px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #martinRobot .bulb,
+                #martinRobot.walking .leg1,
+                #martinRobot.walking .leg2,
+                #martinRobot.walking svg {
+                    animation: none;
+                }
+
+                #martinRobot.walking {
+                    animation-duration: 20s;
+                }
+
+                #bar {
+                    transition: none;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- LINUXOVA PLOCHA -->
+
+        <div class="topbar">
+            <span>🐧 MARTIN OS 🎄</span>
+            <span id="clock"></span>
+            <span>◉ Wi-Fi &nbsp; ▰ 98 %</span>
+        </div>
+
+        <div class="desktop">
+            <div class="window">
+                <div class="titlebar">
+                    <span>▣ recovery@martin: ~</span>
+
+                    <div class="dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot orange"></div>
+                    </div>
+                </div>
+
+                <div class="terminal">
+                    <div class="green">
+                        student@martin-os:~$ recovery --christmas
+                    </div>
+
+                    <h1>🎄 CHRISTMAS RECOVERY</h1>
+
+                    <div class="muted">
+                        MARTIN OS / Christmas Recovery Edition
+                    </div>
+
+                    <p id="stats" class="muted"></p>
+
+                    <div class="track">
+                        <div id="bar"></div>
+                    </div>
+
+                    <div id="slots" class="slots"></div>
+                    <div id="stage"></div>
+                    <div id="feedback" role="status"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VANOCNI ROBOTEK -->
+
+        <div id="martinBubble">Veselé Vánoce! Klikni na mě!</div>
+
+        <button
+            id="martinRobot"
+            title="Klikni na mě!"
+            aria-label="Spustit nebo zastavit vánočního robůtka"
+            aria-pressed="false"
+        >
+            <svg viewBox="0 0 78 95" width="78" height="95">
+                <ellipse
+                    cx="39"
+                    cy="90"
+                    rx="29"
+                    ry="4"
+                    fill="#000"
+                    opacity=".3"
+                />
+
+                <g fill="#91d936">
+                    <!-- Nohy -->
+
+                    <rect
+                        class="leg1"
+                        x="20"
+                        y="61"
+                        width="14"
+                        height="27"
+                        rx="7"
+                    />
+
+                    <rect
+                        class="leg2"
+                        x="44"
+                        y="61"
+                        width="14"
+                        height="27"
+                        rx="7"
+                    />
+
+                    <!-- Hlava a telo -->
+
+                    <path d="M14 32 A25 25 0 0 1 64 32 Z" />
+
+                    <rect x="14" y="36" width="50" height="34" rx="7" />
+
+                    <!-- Ruce -->
+
+                    <rect x="1" y="36" width="10" height="31" rx="5" />
+
+                    <rect x="67" y="36" width="10" height="31" rx="5" />
+
+                    <!-- Anteny -->
+
+                    <path
+                        d="M25 14 L18 3 M53 14 L60 3"
+                        stroke="#91d936"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                    />
+
+                    <!-- Oci -->
+
+                    <circle cx="27" cy="23" r="3" fill="white" />
+
+                    <circle cx="51" cy="23" r="3" fill="white" />
+                </g>
+
+                <!-- Zamotany kabel -->
+
+                <path
+                    d="M17 8
+       Q65 4 63 22
+       T12 40
+       Q-5 53 33 53
+       T66 65
+       Q56 79 21 73
+       L53 87"
+                    fill="none"
+                    stroke="#264936"
+                    stroke-width="2.5"
+                />
+
+                <!-- Barevna svetylka -->
+
+                <g>
+                    <ellipse
+                        class="bulb"
+                        cx="21"
+                        cy="9"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ff4141"
+                        color="#ff4141"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="43"
+                        cy="10"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ffdc48"
+                        color="#ffdc48"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="62"
+                        cy="19"
+                        rx="3.5"
+                        ry="5"
+                        fill="#42caff"
+                        color="#42caff"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="42"
+                        cy="34"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ff6fae"
+                        color="#ff6fae"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="13"
+                        cy="40"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ffdc48"
+                        color="#ffdc48"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="12"
+                        cy="51"
+                        rx="3.5"
+                        ry="5"
+                        fill="#42caff"
+                        color="#42caff"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="37"
+                        cy="54"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ff4141"
+                        color="#ff4141"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="65"
+                        cy="62"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ffdc48"
+                        color="#ffdc48"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="47"
+                        cy="74"
+                        rx="3.5"
+                        ry="5"
+                        fill="#42caff"
+                        color="#42caff"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="23"
+                        cy="75"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ff6fae"
+                        color="#ff6fae"
+                    />
+
+                    <ellipse
+                        class="bulb"
+                        cx="52"
+                        cy="86"
+                        rx="3.5"
+                        ry="5"
+                        fill="#ff4141"
+                        color="#ff4141"
+                    />
+                </g>
+            </svg>
+        </button>
+
+        <canvas id="christmasConfetti" aria-hidden="true"></canvas>
+
+        <script>
+            "use strict"
+
+            /* ==================================
+   HLAVNI NASTAVENI HRY
+   ================================== */
+
+            const secret = "7492816350"
+
+            let level = -1
+            let code = ""
+            let errors = 0
+            let hints = 0
+            let started = 0
+
+            let selected = ""
+            let clipboard = ""
+            let copied = false
+            let moved = false
+            let restored = false
+
+            const stage = document.getElementById("stage")
+            const feedback = document.getElementById("feedback")
+
+            const names = [
+                "Ztracená cesta",
+                "Záhadné přípony",
+                "Operace Záloha",
+                "Operace Přesun",
+                "Záchrana z koše",
+                "Final_final_opravdu_final",
+                "Klávesový ninja",
+                "Podezřelá zásilka",
+                "Disk v kritickém stavu",
+                "Rekonstrukce projektu",
+            ]
+
+            const tips = [
+                "Absolutní cesta ve Windows začíná označením disku.",
+                "Rozhoduje formát souboru a účel programu.",
+                "Originál musí zůstat na původním místě.",
+                "Použij vyjmutí a vložení.",
+                "Obnov pouze požadovaný soubor.",
+                "Porovnej formát, datum a velikost.",
+                "Zkratky si můžeš dohledat.",
+                "Rozhodující je poslední přípona.",
+                "Potřebuješ uvolnit alespoň 380 MB.",
+                "Zkontroluj všech pět umístění i název.",
+            ]
+
+            /* HODINY */
+
+            function clock() {
+                document.getElementById("clock").textContent =
+                    new Date().toLocaleTimeString("cs-CZ", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    })
+            }
+
+            clock()
+            setInterval(clock, 1000)
+
+            /* POMOCNE FUNKCE */
+
+            function val(id) {
+                return document.getElementById(id).value.trim()
+            }
+
+            function button(text, action, primary = false) {
+                return `<button type="button"
+    class="${primary ? "primary" : ""}"
+    data-action="${action}">${text}</button>`
+            }
+
+            function input(id, placeholder) {
+                return `<input type="text"
+    id="${id}"
+    placeholder="${placeholder}"
+    aria-label="${placeholder}"
+    autocomplete="off">`
+            }
+
+            function select(id, options) {
+                return `<select id="${id}">
+    <option value="">-- vyber --</option>
+    ${options.map((x) => `<option>${x}</option>`).join("")}
+    </select>`
+            }
+
+            function message(text, ok = false) {
+                feedback.textContent = text
+                feedback.style.color = ok ? "#8ae234" : "#ff985d"
+            }
+
+            function fail(text) {
+                errors++
+                stats()
+                message("[ERROR] " + text)
+            }
+
+            function stats() {
+                document.getElementById("stats").textContent =
+                    `Splněné mise: ${code.length}/10 |
+     Chyby: ${errors} |
+     Nápovědy: ${hints}`
+
+                document.getElementById("bar").style.width =
+                    code.length * 10 + "%"
+
+                document.getElementById("slots").innerHTML = Array.from(
+                    { length: 10 },
+                    (_, i) => `<div class="slot">${code[i] || "?"}</div>`,
+                ).join("")
+            }
+
+            function next() {
+                const digit = secret[level]
+
+                code += digit
+                level++
+
+                selected = ""
+                clipboard = ""
+
+                render()
+
+                message("[OK] Přístupový klíč získán: " + digit, true)
+            }
+
+            function hint() {
+                hints++
+                stats()
+                message("[HINT] " + tips[level])
+            }
+
+            function start() {
+                started = Date.now()
+                level = 0
+                render()
+            }
+
+            /* ==================================
+   OBRAZOVKY A JEDNOTLIVE MISE
+   ================================== */
+
+            function render() {
+                stats()
+                feedback.textContent = ""
+
+                /* UVODNI OBRAZOVKA */
+
+                if (level === -1) {
+                    stage.innerHTML = `
+      <div class="panel">
+
+      <pre class="orange">SYSTEM STATUS: CRITICAL
+ERROR 404: Školní projekt nenalezen.
+ERROR 500: Martin opět uklízel počítač.
+WARNING: Termín odevzdání se blíží.
+CHRISTMAS MODE: ENABLED</pre>
+
+      <p>Martin měl skvělý nápad.
+      Udělat si pořádek v počítači pět minut
+      před odevzdáním projektu.</p>
+
+      <p>Výsledek? Smazané soubory,
+      ztracené dokumenty, podezřelé programy
+      a téměř plný disk.</p>
+
+      <p>Jestli projekt nezachráníš,
+      Martin stráví Vánoce jeho přepisováním
+      místo pojídání cukroví.</p>
+
+      <p>Splň deset záchranných misí
+      a získej desetimístný přístupový kód.</p>
+
+      <p class="muted">
+      Všechny operace probíhají bezpečně
+      v simulovaném počítači.
+      </p>
+
+      </div>
+
+      ${button("▶ SPUSTIT ZÁCHRANNOU OPERACI", "start()", true)}`
+
+                    return
+                }
+
+                /* ZAVERECNY ZAMEK */
+
+                if (level === 10) {
+                    stage.innerHTML = `
+      <h2>ROOT ACCESS – ZÁVĚREČNÝ ZÁMEK</h2>
+
+      <div class="panel">
+      <p class="green">[OK] Všech deset misí dokončeno.</p>
+      <p>Zadej desetimístný přístupový kód
+      a zachraň Martinovy Vánoce.</p>
+      </div>
+
+      ${input("unlock", "Desetimístný přístupový kód")}
+
+      ${button("ODEMKNOUT SYSTÉM", "unlock()", true)}`
+
+                    return
+                }
+
+                /* VITEZNA OBRAZOVKA */
+
+                if (level === 11) {
+                    const seconds = Math.floor((Date.now() - started) / 1000)
+
+                    stage.innerHTML = `
+
+      <div class="success">
+
+      <pre class="green">[OK] FILESYSTEM RESTORED
+[OK] PROJECT RECOVERED
+[OK] MARTIN SURVIVED
+[OK] CHRISTMAS SAVED</pre>
+
+      <div style="font-size:65px">🏆</div>
+
+      <h1 class="green">PROJEKT ZACHRÁNĚN!</h1>
+
+      <h2 class="gold">🎄 VESELÉ VÁNOCE! 🎄</h2>
+
+      <p>Martin slibuje, že už nikdy
+      nebude uklízet počítač před
+      odevzdáním úkolu.</p>
+
+      <p>Alespoň do příštího týdne.</p>
+
+      <div class="panel">
+
+      Čas:
+      ${Math.floor(seconds / 60)} min
+      ${seconds % 60} s<br>
+
+      Chybné pokusy: ${errors}<br>
+      Využité nápovědy: ${hints}
+
+      </div>
+
+      <h2 class="gold">
+      HODNOST: VÁNOČNÍ ADMINISTRÁTOR
+      </h2>
+
+      <p>
+      🎁 Odměna: neomezené množství
+      virtuálního cukroví.
+      </p>
+
+      ${button("Hrát znovu", "reload()")}
+
+      </div>`
+
+                    return
+                }
+
+                let html = `
+
+    <div class="green">
+    root@recovery:~$ mission --${level + 1}
+    </div>
+
+    <h2>MISE ${level + 1}: ${names[level]}</h2>`
+
+                /* ==================================
+     MISE 1 – ABSOLUTNI CESTA
+     ================================== */
+
+                if (level === 0) {
+                    html += `
+
+      <p>Napiš úplnou absolutní cestu
+      k souboru <b>vysledky.xlsx</b>
+      v tomto počítači s Windows.</p>
+
+      <div class="panel"><pre>C:\\
+├── Hry
+└── Uzivatele
+    └── Martin
+        ├── Plocha
+        │   └── vysledky.txt
+        └── Dokumenty
+            └── Skola
+                └── Informatika
+                    └── vysledky.xlsx</pre></div>
+
+      ${input("path", "C:\\...")}
+
+      ${button("OVĚŘIT CESTU", "checkPath()", true)}`
+                }
+
+                /* ==================================
+     MISE 2 – PROGRAMY A FORMATY
+     ================================== */
+
+                if (level === 1) {
+                    const files = [
+                        "rozpocet.xlsx",
+                        "prezentace.pptx",
+                        "video.mp4",
+                        "archiv.zip",
+                        "fotografie.png",
+                    ]
+
+                    const programs = [
+                        "VLC",
+                        "Malování",
+                        "7-Zip",
+                        "PowerPoint",
+                        "Excel",
+                    ]
+
+                    html += `
+
+      <p>Přiřaď ke každému souboru
+      vhodný program.</p>
+
+      <div class="panel">
+
+      ${files
+          .map(
+              (f, i) => `
+        <label>📄 ${f}<br>
+        ${select("ext" + i, programs)}
+        </label>
+      `,
+          )
+          .join("")}
+
+      </div>
+
+      ${button("OVĚŘIT PROGRAMY", "checkExt()", true)}`
+                }
+
+                /* ==================================
+     MISE 3 – KOPIROVANI
+     ================================== */
+
+                if (level === 2) {
+                    html += `
+
+      <p>Vytvoř záložní kopii souboru
+      projekt.docx. Originál musí zůstat
+      v Dokumentech.</p>
+
+      <div class="panel">
+
+      📁 Dokumenty
+
+      <div class="file">
+      📄 projekt.docx
+
+      ${button("Vybrat", "choose('projekt.docx')")}
+
+      </div>
+
+      <hr>
+
+      📁 Zaloha
+
+      <p>
+      ${copied ? "📄 projekt.docx" : "(prázdná)"}
+      </p>
+
+      </div>
+
+      <p>Vybráno: ${selected || "nic"}</p>
+
+      ${button("Ctrl+C", "copyFile()")}
+      ${button("Ctrl+X", "wrongCut()")}
+      ${button("Ctrl+V do Zaloha", "pasteCopy()")}
+
+      <p>
+      ${button("OVĚŘIT ZÁLOHU", "checkBackup()", true)}
+      </p>`
+                }
+
+                /* ==================================
+     MISE 4 – PRESUN
+     ================================== */
+
+                if (level === 3) {
+                    html += `
+
+      <p>Přesuň zdroje.pdf ze Stažených
+      do Projektu. Ve Stažených nesmí
+      zůstat kopie.</p>
+
+      <div class="panel">
+
+      📁 Stažené
+
+      ${
+          moved
+              ? "<p>(prázdná)</p>"
+              : `<div class="file">
+        📄 zdroje.pdf
+
+        ${button("Vybrat", "choose('zdroje.pdf')")}
+
+        </div>`
+      }
+
+      <hr>
+
+      📁 Projekt
+
+      <p>${moved ? "📄 zdroje.pdf" : "(prázdná)"}</p>
+
+      </div>
+
+      <p>Vybráno: ${selected || "nic"}</p>
+
+      ${button("Ctrl+C", "wrongCopy()")}
+      ${button("Ctrl+X", "cutFile()")}
+      ${button("Ctrl+V do Projekt", "pasteCut()")}
+
+      <p>
+      ${button("OVĚŘIT PŘESUN", "checkMove()", true)}
+      </p>`
+                }
+
+                /* ==================================
+     MISE 5 – KOS
+     ================================== */
+
+                if (level === 4) {
+                    const trash = [
+                        "projekt_stary.docx",
+                        "projekt_final.pdf",
+                        "meme.jpg",
+                        "instalator.exe",
+                    ]
+
+                    html += `
+
+      <p>Martin omylem smazal finální PDF.
+      Obnov ho z koše. Ostatní soubory
+      nech být.</p>
+
+      <div class="panel">
+
+      <h3>🗑 Koš</h3>
+
+      ${trash
+          .filter((f) => !restored || f !== "projekt_final.pdf")
+          .map(
+              (f) => `
+
+        <div class="file">
+
+        ${f}
+
+        ${button("Obnovit", `restoreFile('${f}')`)}
+
+        </div>
+
+        `,
+          )
+          .join("")}
+
+      </div>
+
+      ${restored ? '<p class="green">PDF obnoveno do Projektu.</p>' : ""}
+
+      ${button("OVĚŘIT OBNOVENÍ", "checkRestore()", true)}`
+                }
+
+                /* ==================================
+     MISE 6 – SPRAVNA VERZE
+     ================================== */
+
+                if (level === 5) {
+                    const versions = [
+                        ["referat_FINAL.pdf", "30.11. 14:30", "240 kB"],
+                        ["referat_final2.docx", "2.12. 09:00", "310 kB"],
+                        ["referat_opravdu.pdf", "2.12. 09:20", "0 kB"],
+                        ["referat_verze7.pdf", "2.12. 08:55", "280 kB"],
+                        ["referat_hotovo.pdf", "1.12. 17:00", "250 kB"],
+                    ]
+
+                    html += `
+
+      <p>Učitel požaduje nejnovější
+      upravenou, neprázdnou verzi
+      ve formátu PDF.</p>
+
+      <p>Který soubor odešleš?</p>
+
+      <div class="panel">
+
+      ${versions
+          .map(
+              (f, i) => `
+
+        <div class="file">
+
+        <span>
+        📄 ${f[0]}<br>
+
+        <small class="muted">
+        ${f[1]} | ${f[2]}
+        </small>
+
+        </span>
+
+        ${button("Odeslat", `checkVersion(${i})`)}
+
+        </div>
+
+      `,
+          )
+          .join("")}
+
+      </div>`
+                }
+
+                /* ==================================
+     MISE 7 – KLAVESOVE ZKRATKY
+     ================================== */
+
+                if (level === 6) {
+                    const actions = [
+                        "Označit vše",
+                        "Přejmenovat vybraný soubor",
+                        "Vrátit poslední akci",
+                        "Přepnout mezi aplikacemi",
+                        "Otevřít Průzkumníka souborů",
+                        "Odstranit soubor mimo koš na místním disku",
+                    ]
+
+                    const keys = [
+                        "Ctrl+Z",
+                        "Win+E",
+                        "Shift+Delete",
+                        "F2",
+                        "Ctrl+A",
+                        "Alt+Tab",
+                    ]
+
+                    html += `
+
+      <p>Přiřaď klávesové zkratky
+      ve Windows.</p>
+
+      <div class="panel">
+
+      ${actions
+          .map(
+              (a, i) => `
+
+        <label>
+        ${a}<br>
+        ${select("key" + i, keys)}
+        </label>
+
+      `,
+          )
+          .join("")}
+
+      </div>
+
+      ${button("OVĚŘIT ZKRATKY", "checkKeys()", true)}`
+                }
+
+                /* ==================================
+     MISE 8 – BEZPECNOST
+     ================================== */
+
+                if (level === 7) {
+                    html += `
+
+      <p>Martin dostal údajné zadání
+      úkolu od neznámého odesílatele.</p>
+
+      <div class="panel"><pre>
+📄 zadani.pdf
+📄 poznamky.txt
+📄 zadani.pdf.exe
+📄 obrazek.jpg</pre></div>
+
+      <p>Který soubor se vydává
+      za dokument, ale má
+      spustitelnou příponu?</p>
+
+      ${input("danger", "Celý název souboru")}
+
+      <p>Jak budeš postupovat?</p>
+
+      ${select("action", [
+          "Spustím ho",
+          "Přejmenuji ho na PDF",
+          "Neotevřu ho a ověřím odesílatele",
+      ])}
+
+      <p>
+      ${button("OVĚŘIT BEZPEČNOST", "checkSecurity()", true)}
+      </p>`
+                }
+
+                /* ==================================
+     MISE 9 – MISTO NA DISKU
+     ================================== */
+
+                if (level === 8) {
+                    const disk = [
+                        ["stara_hra.zip", 250],
+                        ["nepovedene_video.mp4", 180],
+                        ["meme.jpg", 5],
+                        ["skolni_projekt.zip", 400],
+                        ["docasne_soubory.zip", 100],
+                    ]
+
+                    html += `
+
+      <div class="panel">
+
+      <span class="orange">
+      WARNING: DISK ALMOST FULL
+      </span>
+
+      <p>
+      Volné místo: 120 MB<br>
+      Velikost nového projektu: 500 MB
+      </p>
+
+      </div>
+
+      <p>Vyber nejmenší možný počet
+      souborů, jejichž trvalým odstraněním
+      získáš dostatek místa.</p>
+
+      <p>Školní projekt nesmíš odstranit.</p>
+
+      <div class="panel">
+
+      ${disk
+          .map(
+              (f, i) => `
+
+        <label>
+
+        <input type="checkbox" id="disk${i}">
+
+        ${f[0]} – ${f[1]} MB
+
+        </label>
+
+      `,
+          )
+          .join("")}
+
+      </div>
+
+      ${button("OVĚŘIT VÝBĚR", "checkDisk()", true)}`
+                }
+
+                /* ==================================
+     MISE 10 – REKONSTRUKCE PROJEKTU
+     ================================== */
+
+                if (level === 9) {
+                    const files = [
+                        "projekt_final.pdf",
+                        "zdroje.pdf",
+                        "foto.jpg",
+                        "hra.exe",
+                        "poznamky.txt",
+                    ]
+
+                    html += `
+
+      <p>Uspořádej projekt podle
+      požadavků učitele.</p>
+
+      <div class="panel">
+
+      Finální PDF a zdroje patří
+      do složky Projekt.
+
+      Fotografie patří do podsložky Obrazky.
+
+      Hra a staré poznámky
+      do projektu nepatří.
+
+      </div>
+
+      ${files
+          .map(
+              (f, i) => `
+
+        <label>
+
+        📄 ${f}<br>
+
+        ${select("place" + i, ["Projekt", "Projekt/Obrazky", "Mimo projekt"])}
+
+        </label>
+
+      `,
+          )
+          .join("")}
+
+      <p>Přejmenuj finální PDF
+      podle vzoru Prijmeni_Projekt.pdf.</p>
+
+      <p>Martin se jmenuje Novák.
+      Použij název bez diakritiky.</p>
+
+      ${input("last", "Nový název souboru")}
+
+      ${button("DOKONČIT REKONSTRUKCI", "checkLast()", true)}`
+                }
+
+                stage.innerHTML =
+                    html +
+                    `<hr style="border:0;
+      border-top:1px solid #514258">
+
+    ${button("💡 Nápověda", "hint()")}`
+            }
+
+            /* ==================================
+   VYHODNOCENI MISI
+   ================================== */
+
+            function checkPath() {
+                const path = val("path").replace(/\//g, "\\").toLowerCase()
+
+                const correct =
+                    "c:\\uzivatele\\martin\\dokumenty\\skola\\informatika\\vysledky.xlsx"
+
+                path === correct ? next() : fail("Cesta nesouhlasí.")
+            }
+
+            function checkExt() {
+                const correct = [
+                    "Excel",
+                    "PowerPoint",
+                    "VLC",
+                    "7-Zip",
+                    "Malování",
+                ]
+
+                correct.every((x, i) => val("ext" + i) === x)
+                    ? next()
+                    : fail("Některé přiřazení není správně.")
+            }
+
+            function choose(file) {
+                selected = file
+                render()
+                message("Soubor vybrán.", true)
+            }
+
+            function copyFile() {
+                if (selected === "projekt.docx") {
+                    clipboard = "copy"
+
+                    message("Soubor zkopírován do schránky.", true)
+                } else {
+                    fail("Nejdřív vyber soubor.")
+                }
+            }
+
+            function wrongCut() {
+                clipboard = ""
+                fail("Vyjmutím bys mohl přesunout originál.")
+            }
+
+            function pasteCopy() {
+                if (clipboard === "copy") {
+                    copied = true
+                    render()
+
+                    message("Kopie vytvořena.", true)
+                } else {
+                    fail("Nejdřív soubor zkopíruj.")
+                }
+            }
+
+            function checkBackup() {
+                copied ? next() : fail("Záloha neexistuje.")
+            }
+
+            function wrongCopy() {
+                clipboard = ""
+                fail("Kopie by zůstala i ve Stažených.")
+            }
+
+            function cutFile() {
+                if (selected === "zdroje.pdf" && !moved) {
+                    clipboard = "cut"
+
+                    message("Soubor připraven k přesunu.", true)
+                } else {
+                    fail("Vyber soubor ve Stažených.")
+                }
+            }
+
+            function pasteCut() {
+                if (clipboard === "cut") {
+                    moved = true
+                    clipboard = ""
+                    selected = ""
+
+                    render()
+
+                    message("Soubor přesunut.", true)
+                } else {
+                    fail("Nejdřív soubor vyjmi.")
+                }
+            }
+
+            function checkMove() {
+                moved ? next() : fail("Přesun nebyl dokončen.")
+            }
+
+            function restoreFile(file) {
+                if (file === "projekt_final.pdf") {
+                    restored = true
+                    render()
+
+                    message("Soubor obnoven.", true)
+                } else {
+                    fail("Tento soubor nepotřebujeme.")
+                }
+            }
+
+            function checkRestore() {
+                restored ? next() : fail("Finální PDF je stále v koši.")
+            }
+
+            function checkVersion(i) {
+                i === 3 ? next() : fail("Porovnej datum, velikost a formát.")
+            }
+
+            function checkKeys() {
+                const correct = [
+                    "Ctrl+A",
+                    "F2",
+                    "Ctrl+Z",
+                    "Alt+Tab",
+                    "Win+E",
+                    "Shift+Delete",
+                ]
+
+                correct.every((x, i) => val("key" + i) === x)
+                    ? next()
+                    : fail("Některá zkratka nesouhlasí.")
+            }
+
+            function checkSecurity() {
+                val("danger").toLowerCase() === "zadani.pdf.exe" &&
+                val("action") === "Neotevřu ho a ověřím odesílatele"
+                    ? next()
+                    : fail("Zkontroluj příponu a bezpečný postup.")
+            }
+
+            function checkDisk() {
+                const sizes = [250, 180, 5, 400, 100]
+
+                const chosen = sizes
+                    .map((_, i) => i)
+                    .filter((i) => document.getElementById("disk" + i).checked)
+
+                const total = chosen.reduce((sum, i) => sum + sizes[i], 0)
+
+                if (chosen.includes(3)) {
+                    fail("Pozor! Školní projekt musí zůstat zachovaný.")
+                } else if (total < 380) {
+                    fail("Uvolnil/a jsi pouze " + total + " MB. To nestačí.")
+                } else if (chosen.length !== 2) {
+                    fail("Místo stačí, ale lze odstranit méně souborů.")
+                } else {
+                    next()
+                }
+            }
+
+            function checkLast() {
+                const correct = [
+                    "Projekt",
+                    "Projekt",
+                    "Projekt/Obrazky",
+                    "Mimo projekt",
+                    "Mimo projekt",
+                ]
+
+                correct.every((x, i) => val("place" + i) === x) &&
+                val("last").toLowerCase() === "novak_projekt.pdf"
+                    ? next()
+                    : fail("Zkontroluj umístění a název souboru.")
+            }
+
+            /* ==================================
+   ZAVERECNE ODEMCENI
+   ================================== */
+
+            function unlock() {
+                if (level !== 10) return
+
+                if (val("unlock") === secret) {
+                    level = 11
+
+                    render()
+
+                    christmasExplosion()
+
+                    robotVictory()
+                } else {
+                    fail("Přístup zamítnut. Nesprávný kód.")
+                }
+            }
+
+            /* ENTER V TEXTOVYCH POLICH */
+
+            stage.addEventListener("keydown", function (e) {
+                if (e.key !== "Enter") return
+
+                if (e.target.tagName !== "INPUT") return
+
+                if (e.target.type !== "text") return
+
+                e.preventDefault()
+
+                if (level === 0) checkPath()
+                if (level === 7) checkSecurity()
+                if (level === 9) checkLast()
+                if (level === 10) unlock()
+            })
+
+            /* ==================================
+   ROBOTEK – POHYB A HLASKY
+   ================================== */
+
+            const robot = document.getElementById("martinRobot")
+
+            const bubble = document.getElementById("martinBubble")
+
+            const jokes = [
+                "Martin zase něco smazal. Veselé Vánoce!",
+
+                "Ježíšku, prosím, přines mi víc RAM.",
+
+                "Ctrl+Z. Vánoční zázrak!",
+
+                "Jsem robot, ne vánoční stromek!",
+
+                "Kdo mě zapojil do těch světýlek?!",
+
+                "Cukroví.exe přestalo odpovídat.",
+
+                "Ho ho ho! Soubor nenalezen.",
+
+                "Místo cukroví zálohuji data.",
+
+                "Moje baterka jede na vanilkové rohlíčky.",
+
+                "Ježíšek má lepší kabelový management.",
+
+                "Martinův počítač potřebuje vánoční zázrak.",
+
+                "Kapr.zip nelze rozbalit.",
+
+                "Složka Vánoce je podezřele prázdná.",
+
+                "Já za ten chaos nemůžu. Běžím na Linuxu.",
+
+                "Mám víc RAM než Martin trpělivosti.",
+
+                "Připojuji se k vánoční síti.",
+
+                "Vánoční aktualizace: zbývá 365 dní.",
+
+                "Nejlepší dárek? Funkční záloha!",
+
+                "Stromeček svítí. Procesor taky. To není dobré.",
+
+                "Jestli mě rozmotáš, dostaneš cukroví.",
+            ]
+
+            let walking = false
+            let jokeTimer = null
+            let hideTimer = null
+            let lastJoke = -1
+            let robotFrame = null
+
+            function showBubble(text, duration = 4500) {
+                clearTimeout(hideTimer)
+
+                bubble.textContent = text
+                bubble.hidden = false
+
+                positionBubble()
+
+                hideTimer = setTimeout(function () {
+                    bubble.hidden = true
+                }, duration)
+            }
+
+            function speak() {
+                let index
+
+                do {
+                    index = Math.floor(Math.random() * jokes.length)
+                } while (index === lastJoke)
+
+                lastJoke = index
+
+                showBubble(jokes[index])
+            }
+
+            function positionBubble() {
+                const rect = robot.getBoundingClientRect()
+
+                const center = rect.left + rect.width / 2
+
+                const width = Math.min(210, window.innerWidth - 20)
+
+                const left = Math.max(
+                    10,
+                    Math.min(
+                        window.innerWidth - width - 10,
+                        center - width / 2,
+                    ),
+                )
+
+                bubble.style.left = left + "px"
+
+                const tail = Math.max(
+                    12,
+                    Math.min(width - 28, center - left - 7),
+                )
+
+                bubble.style.setProperty("--tail", tail + "px")
+            }
+
+            function followRobot() {
+                positionBubble()
+
+                if (walking) {
+                    robotFrame = requestAnimationFrame(followRobot)
+                }
+            }
+
+            robot.addEventListener("click", function () {
+                walking = !walking
+
+                robot.classList.toggle("walking", walking)
+
+                robot.setAttribute("aria-pressed", String(walking))
+
+                clearInterval(jokeTimer)
+                clearTimeout(hideTimer)
+                cancelAnimationFrame(robotFrame)
+
+                if (walking) {
+                    robot.title = "Klikni a já se vrátím!"
+
+                    speak()
+
+                    followRobot()
+
+                    jokeTimer = setInterval(speak, 7000)
+                } else {
+                    robot.title = "Klikni na mě!"
+
+                    showBubble("Parkuji. Jdu na cukroví!", 4000)
+                }
+            })
+
+            window.addEventListener("resize", positionBubble)
+
+            function robotVictory() {
+                clearInterval(jokeTimer)
+                clearTimeout(hideTimer)
+                cancelAnimationFrame(robotFrame)
+
+                walking = false
+
+                robot.classList.remove("walking")
+
+                robot.setAttribute("aria-pressed", "false")
+
+                robot.title = "Klikni na mě!"
+
+                showBubble("Jupí! Vánoce zachráněny! Jdeme na cukroví!", 7000)
+            }
+
+            showBubble("Veselé Vánoce! Klikni na mě!", 5000)
+
+            /* ==================================
+   VANOCNI EXPLOZE KONFET
+   ================================== */
+
+            function christmasExplosion() {
+                if (
+                    window.matchMedia("(prefers-reduced-motion: reduce)")
+                        .matches
+                )
+                    return
+
+                const canvas = document.getElementById("christmasConfetti")
+
+                const ctx = canvas.getContext("2d")
+
+                if (!ctx) return
+
+                canvas.width = window.innerWidth
+                canvas.height = window.innerHeight
+
+                const colors = [
+                    "#e63946",
+                    "#2ecc71",
+                    "#ffd700",
+                    "#ffffff",
+                    "#c0c0c0",
+                    "#91d936",
+                ]
+
+                const symbols = ["★", "❄", "✦", "✧"]
+
+                const particles = []
+
+                const startTime = performance.now()
+
+                let lastBurst = -1
+                let previousTime = startTime
+
+                function burst() {
+                    for (let i = 0; i < 160; i++) {
+                        const left = i % 2 === 0
+
+                        particles.push({
+                            x: left ? 0 : canvas.width,
+
+                            y: canvas.height * 0.95,
+
+                            vx: (left ? 1 : -1) * (3 + Math.random() * 12),
+
+                            vy: -8 - Math.random() * 18,
+
+                            gravity: 0.16 + Math.random() * 0.08,
+
+                            size: 5 + Math.random() * 12,
+
+                            color: colors[
+                                Math.floor(Math.random() * colors.length)
+                            ],
+
+                            rotation: Math.random() * Math.PI * 2,
+
+                            spin: (Math.random() - 0.5) * 0.2,
+
+                            symbol:
+                                Math.random() < 0.3
+                                    ? symbols[
+                                          Math.floor(
+                                              Math.random() * symbols.length,
+                                          )
+                                      ]
+                                    : null,
+                        })
+                    }
+                }
+
+                function animate(now) {
+                    const elapsed = now - startTime
+
+                    const dt = Math.min(2, (now - previousTime) / 16.67)
+
+                    previousTime = now
+
+                    const burstNumber = Math.floor(elapsed / 500)
+
+                    if (burstNumber < 4 && burstNumber !== lastBurst) {
+                        lastBurst = burstNumber
+                        burst()
+                    }
+
+                    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+                    particles.forEach((p) => {
+                        p.x += p.vx * dt
+                        p.y += p.vy * dt
+                        p.vy += p.gravity * dt
+                        p.rotation += p.spin * dt
+                        p.vx *= Math.pow(0.995, dt)
+
+                        ctx.save()
+
+                        ctx.globalAlpha = Math.max(
+                            0,
+                            Math.min(1, (6000 - elapsed) / 1500),
+                        )
+
+                        ctx.translate(p.x, p.y)
+                        ctx.rotate(p.rotation)
+                        ctx.fillStyle = p.color
+
+                        if (p.symbol) {
+                            ctx.font = "bold " + (p.size + 8) + "px Arial"
+
+                            ctx.fillText(p.symbol, 0, 0)
+                        } else {
+                            ctx.fillRect(
+                                -p.size / 2,
+                                -p.size / 2,
+                                p.size,
+                                p.size * 0.55,
+                            )
+                        }
+
+                        ctx.restore()
+                    })
+
+                    if (elapsed < 6000) {
+                        requestAnimationFrame(animate)
+                    } else {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height)
+                    }
+                }
+
+                requestAnimationFrame(animate)
+            }
+
+            /* KLIKY NA TLACITKA (misto inline onclick) */
+
+            const actions = {
+                start,
+                hint,
+                checkPath,
+                checkExt,
+                choose,
+                copyFile,
+                wrongCut,
+                pasteCopy,
+                checkBackup,
+                wrongCopy,
+                cutFile,
+                pasteCut,
+                checkMove,
+                restoreFile,
+                checkRestore,
+                checkVersion,
+                checkKeys,
+                checkSecurity,
+                checkDisk,
+                checkLast,
+                unlock,
+                reload: () => location.reload(),
+            }
+
+            document.addEventListener("click", function (e) {
+                const btn = e.target.closest("[data-action]")
+
+                if (!btn) return
+
+                const m = btn.dataset.action.match(/^(\w+)\((.*)\)$/)
+
+                if (!m || !actions[m[1]]) return
+
+                let arg = m[2].replace(/^'(.*)'$/, "$1")
+
+                if (/^\d+$/.test(arg)) arg = Number(arg)
+
+                if (m[2] === "") actions[m[1]]()
+                else actions[m[1]](arg)
+            })
+
+            /* SPUSTENI HRY */
+
+            render()
+        </script>
+    </body>
+</html>
